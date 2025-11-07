@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>GitHub Test - 3D Igloo Style</title>
+  <style>
+    :root{
+      --bg1: #071029;
+      --bg2: #0f1630;
+      --accent1: #7be4ff;
+      --accent2: #7b6bff;
+      --glass: rgba(255,255,255,0.06);
+      --glow: 0 10px 40px rgba(123,235,255,0.08);
+      --text: #E6F7FF;
+      --muted: rgba(230,247,255,0.6);
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: radial-gradient(1200px 700px at 10% 20%, rgba(123,107,255,0.08), transparent 8%),
+                  radial-gradient(800px 500px at 90% 80%, rgba(123,228,255,0.04), transparent 12%),
+                  linear-gradient(180deg, var(--bg1), var(--bg2));
+      color:var(--text);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      overflow:hidden;
+    }
+
+    /* Stage */
+    .stage{
+      width:min(1080px, 92vw);
+      height:min(700px, 80vh);
+      display:grid;
+      place-items:center;
+      perspective:1400px;
+      position:relative;
+      border-radius:20px;
+      padding:30px;
+      isolation:isolate;
+      background: linear-gradient(180deg, rgba(255,255,255,0.012), rgba(255,255,255,0.004));
+      box-shadow: 0 20px 80px rgba(2,6,23,0.65), inset 0 1px 0 rgba(255,255,255,0.02);
+      backdrop-filter: blur(6px) saturate(120%);
+    }
+
+    /* Floating grid floor */
+    .floor{
+      position:absolute;
+      left:50%;
+      transform:translateX(-50%) rotateX(75deg) translateY(20vh);
+      width:1800px;
+      height:1800px;
+      background:
+        radial-gradient(circle at center, rgba(123,228,255,0.03), transparent 20%),
+        repeating-linear-gradient(0deg, rgba(255,255,255,0.02) 0 2px, transparent 2px 40px);
+      opacity:.9;
+      filter: blur(16px);
+      border-radius:50%;
+      pointer-events:none;
+      mix-blend-mode:screen;
+    }
+
+    /* Central dome (igloo-like) */
+    .dome-wrap{
+      transform-style:preserve-3d;
+      width:560px;
+      height:360px;
+      display:flex;
+      align-items:flex-end;
+      justify-content:center;
+      position:relative;
+      transition: transform 300ms cubic-bezier(.2,.9,.3,1);
+    }
+
+    .dome{
+      width:420px;
+      height:420px;
+      border-radius:50%;
+      background:
+        radial-gradient(circle at 30% 25%, rgba(255,255,255,0.18), rgba(255,255,255,0.05) 10%, transparent 30%),
+        radial-gradient(circle at 70% 60%, rgba(123,235,255,0.08), transparent 30%),
+        linear-gradient(180deg, rgba(255,255,255,0.02), rgba(2,6,23,0.1));
+      box-shadow:
+        0 40px 80px rgba(6,15,30,0.6),
+        inset 0 -40px 80px rgba(2,6,23,0.45),
+        0 6px 30px rgba(0,0,0,0.6);
+      position:relative;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      transform: translateZ(80px) rotateX(6deg);
+      overflow:visible;
+    }
+
+    /* dome layered glossy rings */
+    .dome::before, .dome::after{
+      content:"";
+      position:absolute;
+      border-radius:50%;
+      width:100%;
+      height:100%;
+      left:0; top:0;
+      pointer-events:none;
+      mix-blend-mode:screen;
+    }
+    .dome::before{
+      background: radial-gradient(circle at 45% 20%, rgba(123,235,255,0.12), transparent 8%),
+                  conic-gradient(from 180deg at 50% 50%, rgba(123,107,255,0.06), rgba(123,235,255,0.02));
+      transform: translateZ(40px) scale(.98);
+      filter: blur(6px);
+    }
+    .dome::after{
+      background:
+        radial-gradient(circle at 20% 80%, rgba(255,255,255,0.06), transparent 12%),
+        linear-gradient(90deg, rgba(255,255,255,0.02), transparent 60%);
+      transform: translateZ(20px) scale(.99);
+      filter: blur(2px);
+    }
+
+    /* entrance/glass panel */
+    .portal{
+      width:260px;
+      height:160px;
+      border-radius:120px 120px 30px 30px / 120px 120px 20px 20px;
+      background: linear-gradient(180deg, rgba(123,235,255,0.14), rgba(123,107,255,0.06));
+      box-shadow: inset 0 8px 30px rgba(255,255,255,0.06), 0 12px 50px rgba(35,44,80,0.6);
+      transform: translateY(40px) translateZ(36px) rotateX(10deg);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      flex-direction:column;
+      gap:8px;
+    }
+
+    /* neon text */
+    .title{
+      font-size:22px;
+      letter-spacing:0.6px;
+      color:var(--muted);
+      text-shadow:
+        0 6px 30px rgba(123,235,255,0.08),
+        0 1px 0 rgba(255,255,255,0.02);
+      font-weight:600;
+    }
+
+    .message{
+      font-size:28px;
+      font-weight:700;
+      color:var(--text);
+      letter-spacing:0.3px;
+      text-align:center;
+      text-shadow:
+        0 6px 28px rgba(123,107,255,0.08),
+        0 1px 0 rgba(255,255,255,0.02);
+      transform: translateZ(60px) rotateX(0deg);
+      line-height:1.1;
+    }
+
+    /* floating shapes */
+    .orbits{
+      position:absolute;
+      inset:0;
+      pointer-events:none;
+      transform-style:preserve-3d;
+    }
+
+    .cube{
+      position:absolute;
+      width:80px;
+      height:80px;
+      transform-style:preserve-3d;
+      animation: float 6s ease-in-out infinite;
+      filter: drop-shadow(0 20px 40px rgba(7,18,40,0.6));
+    }
+    .cube .face{
+      position:absolute;
+      width:80px;height:80px;
+      background: linear-gradient(135deg, rgba(123,235,255,0.18), rgba(123,107,255,0.12));
+      border:1px solid rgba(255,255,255,0.06);
+      box-shadow: 0 6px 20px rgba(6,12,30,0.6), inset 0 -6px 18px rgba(255,255,255,0.02);
+      border-radius:6px;
+    }
+    /* cube faces (simple 3D box) */
+    .cube .f-front  { transform: translateZ(40px); }
+    .cube .f-back   { transform: rotateY(180deg) translateZ(40px); }
+    .cube .f-right  { transform: rotateY(90deg) translateZ(40px); }
+    .cube .f-left   { transform: rotateY(-90deg) translateZ(40px); }
+    .cube .f-top    { transform: rotateX(90deg) translateZ(40px); }
+    .cube .f-bottom { transform: rotateX(-90deg) translateZ(40px); }
+
+    .c1{ left: 12%; top: 18%; transform-origin:center; animation-delay:-1s; width:90px;height:90px}
+    .c2{ right: 8%; top: 12%; transform-origin:center; animation-delay:-2.2s; width:72px;height:72px}
+    .c3{ left: 8%; bottom: 10%; transform-origin:center; animation-delay:-3.2s; width:62px;height:62px}
+    .c4{ right: 20%; bottom: 18%; transform-origin:center; animation-delay:-4.4s; width:82px;height:82px}
+
+    @keyframes float {
+      0% { transform: translateY(0px) rotateX(6deg) rotateY(-8deg) rotateZ(0deg) translateZ(0); }
+      50% { transform: translateY(-25px) rotateX(12deg) rotateY(8deg) rotateZ(8deg) translateZ(20px); }
+      100% { transform: translateY(0px) rotateX(6deg) rotateY(-8deg) rotateZ(0deg) translateZ(0); }
+    }
+
+    /* light sweep */
+    .sweep{
+      position:absolute;
+      inset:auto;
+      width:120%;
+      height:60%;
+      left:-10%;
+      top:-10%;
+      transform:rotate(-18deg);
+      background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.04) 45%, rgba(255,255,255,0.12) 50%, rgba(255,255,255,0.04) 55%, transparent 100%);
+      filter: blur(32px);
+      mix-blend-mode: screen;
+      animation: sweep 6s linear infinite;
+      pointer-events:none;
+      opacity:0.95;
+    }
+    @keyframes sweep {
+      0% { transform: translateX(-30%) rotate(-18deg); opacity:0 }
+      35% { opacity:0.6 }
+      100%{ transform: translateX(120%) rotate(-18deg); opacity:0 }
+    }
+
+    /* small UI footer */
+    .meta{
+      position:absolute;
+      left:20px;
+      bottom:14px;
+      color:var(--muted);
+      font-size:12px;
+      display:flex;
+      gap:12px;
+      align-items:center;
+      pointer-events:none;
+    }
+    .badge{
+      padding:6px 10px;
+      background: linear-gradient(90deg, rgba(123,235,255,0.06), rgba(123,107,255,0.03));
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,0.03);
+      font-weight:600;
+    }
+
+    /* responsive tweaks */
+    @media (max-width:720px){
+      .stage{ padding:18px; border-radius:14px}
+      .dome-wrap{ transform:scale(.86) }
+      .message{ font-size:20px }
+      .title{ font-size:14px }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage" id="stage">
+    <div class="floor" aria-hidden="true"></div>
+
+    <div class="orbits" aria-hidden="true">
+      <div class="cube c1" style="left:12%; top:18%;">
+        <div class="face f-front"></div>
+        <div class="face f-back"></div>
+        <div class="face f-right"></div>
+        <div class="face f-left"></div>
+        <div class="face f-top"></div>
+        <div class="face f-bottom"></div>
+      </div>
+
+      <div class="cube c2" style="right:8%; top:12%;">
+        <div class="face f-front"></div><div class="face f-back"></div><div class="face f-right"></div><div class="face f-left"></div><div class="face f-top"></div><div class="face f-bottom"></div>
+      </div>
+
+      <div class="cube c3" style="left:8%; bottom:10%;">
+        <div class="face f-front"></div><div class="face f-back"></div><div class="face f-right"></div><div class="face f-left"></div><div class="face f-top"></div><div class="face f-bottom"></div>
+      </div>
+
+      <div class="cube c4" style="right:20%; bottom:18%;">
+        <div class="face f-front"></div><div class="face f-back"></div><div class="face f-right"></div><div class="face f-left"></div><div class="face f-top"></div><div class="face f-bottom"></div>
+      </div>
+
+      <div class="sweep"></div>
+    </div>
+
+    <div class="dome-wrap" id="domeWrap">
+      <div class="dome" id="dome">
+        <div class="portal" role="region" aria-label="mock-view">
+          <div class="title">GitHub Test — Preview</div>
+          <div class="message">seharusnya ada tampilan nya<br><strong>kayak gini ta</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="meta" aria-hidden="true">
+      <div class="badge">3D Mock • Igloo style</div>
+      <div>Try move your mouse — klik & geser untuk efek</div>
+    </div>
+  </div>
+
+  <script>
+    // Interaktif: rotate based on mouse position for parallax 3D feeling
+    (function(){
+      const stage = document.getElementById('stage');
+      const domeWrap = document.getElementById('domeWrap');
+      const dome = document.getElementById('dome');
+
+      let w = window.innerWidth, h = window.innerHeight;
+
+      function onMove(e){
+        const rect = stage.getBoundingClientRect();
+        const cx = rect.left + rect.width/2;
+        const cy = rect.top + rect.height/2;
+        const x = (e.clientX - cx) / rect.width; // -0.5 .. 0.5
+        const y = (e.clientY - cy) / rect.height;
+        const rx = (y * 18).toFixed(2);
+        const ry = (x * -26).toFixed(2);
+        const tz = (Math.abs(x)+Math.abs(y)) * -20;
+        domeWrap.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg) translateZ(${tz}px)`;
+        // subtle dome tilt
+        dome.style.transform = `translateZ(80px) rotateX(${rx/5}deg) rotateY(${ry/10}deg)`;
+      }
+
+      function reset(){
+        domeWrap.style.transform = '';
+        dome.style.transform = 'translateZ(80px) rotateX(6deg)';
+      }
+
+      // mouse move
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('touchmove', function(ev){
+        if(ev.touches && ev.touches[0]) onMove(ev.touches[0]);
+      }, {passive:true});
+
+      // reset on leave
+      stage.addEventListener('mouseleave', reset);
+      window.addEventListener('resize', () => { w = innerWidth; h = innerHeight; });
+
+      // small initial animation pulse
+      domeWrap.animate([
+        { transform: 'translateZ(0) scale(.98)'},
+        { transform: 'translateZ(18px) scale(1.01)'},
+        { transform: 'translateZ(0) scale(1)'}
+      ], { duration: 1400, easing:'cubic-bezier(.22,.9,.3,1)' });
+    })();
+  </script>
+</body>
+</html>
